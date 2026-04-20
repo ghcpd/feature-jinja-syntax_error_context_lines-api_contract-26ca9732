@@ -1,0 +1,69 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/jinja
+- Local repo: /tmp/bugbash_feature-jinja-syntax_error_context_lines-api_contract-26ca9732_goldeneye_fnu4y13h/repo  (read & edit files here)
+- Docker container: bugbash-eaf1ac3a  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Syntax error output format changed after upgrading Jinja2
+
+I just upgraded Jinja2 to the latest development version and noticed that the way template syntax errors are displayed has changed. I have a logging pipeline that parses error output from our template rendering jobs, and it started failing because the error format is different now.
+
+Previously, when there was a syntax error in a template, the error output looked something like:
+
+```
+unexpected '}'
+  line 12
+```
+
+or with a filename:
+
+```
+unexpected '}'
+  File "layout.html", line 12
+```
+
+Now the same errors are showing up with a different format — there's an extra word injected before the location information. So instead of just seeing the indented location line after the error message, there's now additional text prepended to it.
+
+This is breaking our error log parser which expects the location line to start with the indentation followed directly by either `line` or `File`. I know that's fragile, but it's been stable for years and we're matching the Python traceback conventions.
+
+I'm not sure if this was an intentional change or maybe something got accidentally changed during a refactor? Could also be a Python version thing — we recently moved to 3.12, though I doubt that's related.
+
+Our setup:
+- Python 3.12.1
+- Jinja2 installed from git main
+- Running on Ubuntu 22.04
+
+This also seems to affect how errors show up in our Sentry reports — the grouping is different now because the string representation changed.
+
+Would it be possible to revert the formatting back to the original convention? Or at least document the change if it's intentional? Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-eaf1ac3a bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-jinja-syntax_error_context_lines-api_contract-26ca9732_goldeneye_fnu4y13h/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-eaf1ac3a bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_regular_syntax_error -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-jinja-syntax_error_context_lines-api_contract-26ca9732_goldeneye_fnu4y13h/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-jinja-syntax_error_context_lines-api_contract-26ca9732_goldeneye_fnu4y13h/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-eaf1ac3a bash -c "cd /repo && python3 -m pytest tests/test_debug.py::TestDebug::test_regular_syntax_error -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-jinja-syntax_error_context_lines-api_contract-26ca9732_goldeneye_fnu4y13h/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

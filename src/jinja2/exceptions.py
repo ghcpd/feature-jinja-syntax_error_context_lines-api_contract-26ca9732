@@ -168,7 +168,7 @@ class TemplateSyntaxError(TemplateError):
         name = self.filename or self.name
         if name:
             location = f'File "{name}", {location}'
-        lines = [t.cast(str, self.message), "  at " + location]
+        lines = [t.cast(str, self.message), "  " + location]
 
         # if the source is set, add the line(s) to the output
         if self.source is not None:
